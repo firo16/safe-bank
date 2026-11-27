@@ -14,7 +14,7 @@ class UserRegister(BaseModel):
     )
     password: str = Field(
         min_length=8,
-        max_length=80,
+        max_length=50,
     )
 
 class UserLogin(BaseModel):
@@ -26,5 +26,5 @@ class UserLogin(BaseModel):
 
     password: str= Field(
         min_length=8,
-        max_length=80,
+        max_length=50,
     )

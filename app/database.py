@@ -1,7 +1,7 @@
 import sqlite3
 
 
-NAZWA_BAZY= 'uzytkownicy.db'
+NAZWA_BAZY = 'uzytkownicy.db'
 
 def create_tabel_users():
     with sqlite3.connect(NAZWA_BAZY) as polaczenie:
@@ -15,8 +15,7 @@ def create_tabel_users():
             password_hash TEXT NOT NULL,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             is_active INTEGER NOT NULL DEFAULT 1
-            )
-        """)
+            )""")
 
 
 
@@ -64,7 +63,8 @@ def get_user_by_username(username:str):
         SELECT id,
         username,
         email,
-        password_hash
+        password_hash,
+        is_active
         FROM users
         WHERE username = ?
         """,(username,)
@@ -73,9 +73,33 @@ def get_user_by_username(username:str):
     user = kursor.fetchone()
     if user is None:
         return None
+    user = dict(user)
+    user["is_active"] = bool(user["is_active"])
 
-    return dict(user)
+    return user
 
+def get_user_by_id(user_id:int):
+    with sqlite3.connect(NAZWA_BAZY) as polaczenie:
+        polaczenie.row_factory = sqlite3.Row
+        kursor = polaczenie.cursor()
+
+        kursor.execute("""
+        SELECT id,
+        username,
+        email,
+        is_active
+        FROM users
+        WHERE id = ?
+        """,(user_id,)
+        )
+
+    user = kursor.fetchone()
+    if user is None:
+        return None
+    user = dict(user)
+    user["is_active"] = bool(user["is_active"])
+
+    return user
 
 
 
