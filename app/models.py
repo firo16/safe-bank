@@ -28,3 +28,37 @@ class UserLogin(BaseModel):
         min_length=8,
         max_length=50,
     )
+
+class DepositRequest(BaseModel):
+
+    account_number: str=Field(
+        min_lenght=5,
+        max_lenght=50,
+    )
+
+    transaktion_amount: int=Field(
+        gt = 0,
+        lt = 1_000_000_000,
+    )
+
+class TransferRequest(BaseModel):
+
+    target_account_number: str=Field(
+        min_lenght=5,
+        max_lenght=50,
+    )
+
+    client_account_number: str=Field(
+        min_lenght=5,
+        max_lenght=50,
+    )
+
+    transaktion_amount: int=Field(
+        gt = 0,
+        lt = 1_000_000_000,
+    )
+
+    transaktion_title: str=Field(
+        min_lenght=1,
+        max_lenght=80,
+    ) 

@@ -4,13 +4,16 @@ import secrets
 from fastapi import FastAPI, HTTPException, status, Response, Request, Depends
 
 
-from app.models import UserRegister, UserLogin
-from app.database import create_user, get_one_user_account_by_user_id, get_user_by_username, get_user_by_id, create_account, get_user_accounts
+from app.models import UserRegister, UserLogin, TransferRequest, DepositRequest
+from app.database import (create_user, get_one_user_account_by_user_id, get_user_by_username,
+get_user_by_id, create_account, get_account_by_account_number,deposit_money_by_account_number,
+money_transaktion,add_transaktion,get_user_transactions_by_user_id,get_accounts_by_user_id)
 from app.security import hash_password, verify_password, create_access_token, decode_access_token
 
 
-###  username: "Kirill"
-###  password: "bardzo_tajne_haslo"
+###  username: "admin"
+###  password: "rulon1808"
+###  email:  "k.kir4a@gmail.com"
 
 
 
@@ -52,6 +55,9 @@ app = FastAPI(title="SafeBank API",
               version='0.1.0',)
 
 
+
+
+
 @app.post(
     '/auth/register',
     status_code=status.HTTP_201_CREATED
@@ -71,6 +77,9 @@ def register(user: UserRegister):
             detail='username lub email jest juz zajety'
         )
     return created_user
+
+
+
 
 @app.post('/auth/login')
 def user_login(data: UserLogin,
@@ -125,7 +134,7 @@ def test_token():
 def get_current_user(request: Request):
 
     token = request.cookies.get("access_token")
-    if token in None:
+    if token is None:
         raise HTTPException(
             status_code=401,
             detail="Brak tokenu"
@@ -138,7 +147,7 @@ def get_current_user(request: Request):
     user = get_user_by_id(user_id)
 
     token = request.cookies.get(
-        key="access_token"
+        "access_token"
     )
 
     return user
@@ -179,8 +188,8 @@ def zalogowany(request:Request):
 def get_user_accounts(
         current_user = Depends(get_current_user)
     ):
-
-    accounts = get_user_accounts(current_user["id"])
+    print(current_user)
+    accounts = get_accounts_by_user_id(current_user["id"])
 
     return {"accounts":accounts}
 
@@ -197,3 +206,145 @@ def get_one_user_account(
     )
 
     return {"account":account}
+
+
+
+
+
+
+@app.post("/accounts/deposit")
+def deposit(
+            data: DepositRequest,
+            current_user:str = Depends(get_current_user)
+        ):
+
+
+    ##sprawdzenie kąta
+
+    account = get_account_by_account_number(data.account_number)
+
+    if account is None or current_user["id"] != account["owner_id"]:
+        raise HTTPException(
+            status_code=401,
+            detail='NIMA przelewu'
+        )
+
+    ## Sam deposit
+
+    amount_of_deposit = data.transaktion_amount
+
+    account_deposit = deposit_money_by_account_number(
+        data.account_number,
+        amount_of_deposit
+    )
+
+    if account_deposit is None:
+        raise HTTPException(
+            status_code=401,
+            detail="NIMA przelewu, nie znaleziono kąta"
+        )
+
+    return deposit
+
+
+@app.post("/accounts/withdraw")
+def withdraw(
+    data: DepositRequest,
+    current_user:str = Depends(get_current_user)
+):
+
+### sprawdzenie kąta
+
+    account = get_account_by_account_number(data.account_number)
+    
+    if account is None or current_user["id"] != account["owner_id"]:
+        raise HTTPException(
+            status_code=401,
+            detail='NIMA przelewu'
+        )
+
+### sam withdraw
+
+    amount_of_withdraw = data.transaktion_amount
+
+    
+    account_deposit = deposit_money_by_account_number(
+        data.account_number,
+        amount_of_withdraw
+    )
+    
+    if account_deposit is None:
+        raise HTTPException(
+            status_code=401,
+            detail="NIMA przelewu, nie znaleziono kąta"
+        )
+    
+    return deposit
+    
+
+
+@app.post("/accounts/transfer")
+def transaktion(data: TransferRequest,
+                current_user:str = Depends(get_current_user)
+                ):
+
+    user_account = get_account_by_account_number(data.client_account_number)
+    target_account = get_account_by_account_number(data.target_account_number)
+
+    if user_account is None or target_account is None:
+        raise HTTPException(
+            status_code='401',
+            detail='nie ma kata'
+        )
+
+    if user_account["owner_id"] != current_user["id"]:
+            raise HTTPException(
+                status_code='401',
+                detail="zle kato"
+            )
+
+    if user_account["account_number"] == target_account["account_number"]:
+        raise HTTPException(
+            status_code=403,
+            detail="przelew na wlasne kato"
+        )
+
+    if user_account["balance_cents"] < data.transaktion_amount:
+        raise HTTPException(
+            status_code=401,
+            detail='Niewystarczajace saldo'
+        )
+
+    udane = money_transaktion(
+        user_account["account_number"],
+        data.transaktion_amount,
+        target_account["account_number"]
+    )
+
+    if udane is not True:
+        raise HTTPException(
+            status_code=500,
+            detail="INTERNAL SERVER ERROR"
+        )
+
+    add_transaktion(
+        user_account["id"],
+        target_account["id"],
+        data.transaktion_amount,
+        data.transaktion_title
+    )
+
+    return {"message":"transakcja udana"}
+
+
+@app.get("/transaktions")
+def get_transaktions(
+    current_user:str = Depends(get_current_user)
+    ):
+
+    transakcje = get_user_transactions_by_user_id(current_user["id"])
+
+    return transakcje
+
+
+    

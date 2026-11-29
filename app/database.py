@@ -1,8 +1,9 @@
 import sqlite3
 
 
-NAZWA_BAZY_USERS = 'uzytkownicy.db'
-NAZWA_BAZY_ACCOUNTS = 'konta.db'
+NAZWA_BAZY_USERS = "uzytkownicy.db"
+NAZWA_BAZY_ACCOUNTS = "konta.db"
+NAZWA_BAZY_TRANSACTIONS = "transactions.db"
 
 def create_tabel_users():
     with sqlite3.connect(NAZWA_BAZY_USERS) as polaczenie:
@@ -188,7 +189,167 @@ def get_one_user_account_by_user_id(user_id:int, account_number:str):
 
         return account
         
+def get_account_by_account_number(account_number: str):
+    with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
+        polaczenie.row_factory = sqlite3.Row
+        kursor = polaczenie.cursor()
 
+        kursor.execute("""
+        SELECT *
+        FROM accounts
+        WHERE account_number = ?"""
+        ,(account_number,))
+
+        account = kursor.fetchone()
+
+        if account is None:
+            return None
+
+        account = dict(account)
+
+        return account
+
+
+def deposit_money_by_account_number(
+        account_number:str,
+        amount: int
+    ):
+
+    with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
+        polaczenie.row_factory = sqlite3.Row
+        kursor = polaczenie.cursor()
+
+        kursor.execute("""
+        UPDATE account
+        SET balance_cents = balance_cents + ?
+        WHERE account_number = ?
+        """,
+        (amount,account_number)
+        )
+
+    return True
+
+def withdraw_money_by_account_number(
+        account_number: str,
+        amount:int
+):
+    with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
+        polaczenie.row_factory = sqlite3.Row
+        kursor = polaczenie.cursor()
+
+        kursor.execute("""
+        UPDATE accounts
+        SET balance_cents = balance_cents - ?
+        WHERE account_number = ?
+        """,
+        (amount,account_number)
+        )
+    return True
+
+
+
+def money_transaktion(
+        user_account_number:str,
+        amount:int,
+        target_account_number:str
+):
+    
+     
+    with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
+
+        try:
+            kursor.execute("BEGIN")
+
+            kursor = polaczenie.cursor()
+
+            ###  user chages
+
+            kursor.execute("""
+            UPDATE accounts
+            SET balance_cents = balance_cents - ?
+            WHERE account_number = ?
+            """,
+            (amount,user_account_number)
+            )
+
+            kursor.execute("""
+            UPDATE accounts
+            SET balance_cents = balance_cents + ?
+            WHERE account_number = ?
+            """,
+            (amount,target_account_number)
+            )
+            polaczenie.commit()
+
+        except Exception:
+            polaczenie.rollback()
+            return False
+
+
+    return True
+
+
+
+def create_tabel_transactions():
+    with sqlite3.connect(NAZWA_BAZY_TRANSACTIONS) as polaczenie:
+        kursor = polaczenie.cursor()
+
+        kursor.execute("""
+        CREATE TABLE IF NOT EXISTS transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            source_account_id INTEGER NOT NULL,
+            target_account_id INTEGER NOT NULL,
+            amount_cents INTEGER NOT NULL,
+            title TEXT,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (source_account_id) REFERENCES accounts(id),
+            FOREIGN KEY (target_account_id) REFERENCES accounts(id)
+        )""")    
+
+
+def add_transaktion(user_id,
+                    target_id,
+                    amount,
+                    title):
+
+    with sqlite3.connect(NAZWA_BAZY_TRANSACTIONS) as polaczenie:
+        kursor = polaczenie.cursor()
+
+        kursor.execute("""
+        INSERT INTO transactions
+        (source_account_id,target_account_id,amount_cents,title)
+        VALUES(?,?,?,?)""",
+        (user_id,target_id,amount,title)
+        )
+
+        transaktion_id = kursor.lastrowid
+
+    return transaktion_id
+
+
+def get_user_transactions_by_user_id(user_id):
+    with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
+        polaczenie.row_factory = sqlite3.Row
+        kursor = polaczenie.cursor()
+
+        kursor.execute("""
+        SELECT *
+        FROM transactions
+        WHERE user_id = ? OR target_id = ?
+        """,(user_id,user_id)
+        )
+
+        rekords = kursor.fetchall()
+
+    if rekords is None:
+        return None
+
+    rekords = dict(rekords)
+
+    return rekords
+
+    
 
 create_tabel_users()
 create_tabel_accounts()
+create_tabel_transactions()
