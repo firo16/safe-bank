@@ -1,10 +1,11 @@
 import sqlite3
 
 
-NAZWA_BAZY = 'uzytkownicy.db'
+NAZWA_BAZY_USERS = 'uzytkownicy.db'
+NAZWA_BAZY_ACCOUNTS = 'konta.db'
 
 def create_tabel_users():
-    with sqlite3.connect(NAZWA_BAZY) as polaczenie:
+    with sqlite3.connect(NAZWA_BAZY_USERS) as polaczenie:
         kursor = polaczenie.cursor()
 
         kursor.execute("""
@@ -24,7 +25,7 @@ def create_user(
         email:str,
         password_hash:str
 ):
-    with sqlite3.connect(NAZWA_BAZY) as polaczenie:
+    with sqlite3.connect(NAZWA_BAZY_USERS) as polaczenie:
         polaczenie.row_factory = sqlite3.Row
         kursor = polaczenie.cursor()
 
@@ -55,7 +56,7 @@ def create_user(
 
 
 def get_user_by_username(username:str):
-    with sqlite3.connect(NAZWA_BAZY) as polaczenie:
+    with sqlite3.connect(NAZWA_BAZY_USERS) as polaczenie:
         polaczenie.row_factory = sqlite3.Row
         kursor = polaczenie.cursor()
 
@@ -70,7 +71,7 @@ def get_user_by_username(username:str):
         """,(username,)
         )
 
-    user = kursor.fetchone()
+        user = kursor.fetchone()
     if user is None:
         return None
     user = dict(user)
@@ -79,7 +80,7 @@ def get_user_by_username(username:str):
     return user
 
 def get_user_by_id(user_id:int):
-    with sqlite3.connect(NAZWA_BAZY) as polaczenie:
+    with sqlite3.connect(NAZWA_BAZY_USERS) as polaczenie:
         polaczenie.row_factory = sqlite3.Row
         kursor = polaczenie.cursor()
 
@@ -93,7 +94,7 @@ def get_user_by_id(user_id:int):
         """,(user_id,)
         )
 
-    user = kursor.fetchone()
+        user = kursor.fetchone()
     if user is None:
         return None
     user = dict(user)
@@ -101,6 +102,21 @@ def get_user_by_id(user_id:int):
 
     return user
 
+
+
+
+def create_tabel_accounts():
+    with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
+        kursor = polaczenie.cursor()
+
+        kursor.execute("""
+        CREATE TABLE IF NOT EXISTS accounts (
+            id integer Primary Key AUTOINCREMENT,
+            user_id integer NOT NULL,
+            account_number TEXT UNIQUE NOT NULL,
+            balance REAL NOT NULL DEFAULT 0.0,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            JOIN users(user_id) REFERENCES users(id)""")
 
 
 create_tabel_users()
