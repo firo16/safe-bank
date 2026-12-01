@@ -62,3 +62,10 @@ class TransferRequest(BaseModel):
         min_lenght=1,
         max_lenght=80,
     ) 
+
+class AccountDeleteRequest(BaseModel):
+
+    account_number: str=Field(
+        min_lenght=5,
+        max_lenght=50,
+    )

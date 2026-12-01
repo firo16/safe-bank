@@ -348,6 +348,54 @@ def get_user_transactions_by_user_id(user_id):
 
     return rekords
 
+
+def delete_account_by_id(user_id,
+                         account_number
+                         ):
+    with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
+        kursor = polaczenie.cursor()
+
+        kursor.execute("""
+        DELETE FROM accounts
+        WHERE owner_id = ? AND account_number = ?
+        """,
+        (user_id,account_number)
+        )
+
+    return kursor.rowcount
+
+
+def delete_user_by_username(username:str):
+    with sqlite3.connect(NAZWA_BAZY_USERS) as polaczenie:
+        kursor = polaczenie.cursor()
+
+        kursor.execute("""
+        DELETE FROM users
+        WHERE username = ?
+        """,(username,)
+        )
+
+    return kursor.rowcount
+
+
+def get_all_users():
+    with sqlite3.connect(NAZWA_BAZY_USERS) as polaczenie:
+        polaczenie.row_factory = sqlite3.Row
+        kursor = polaczenie.cursor()
+
+        kursor.execute("""
+        SELECT *
+        FROM users
+        """)
+
+        users = kursor.fetchall()
+
+    if users is None:
+        return None
+    users = [dict(user) for user in users]
+
+    return users
+        
     
 
 create_tabel_users()

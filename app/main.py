@@ -4,10 +4,11 @@ import secrets
 from fastapi import FastAPI, HTTPException, status, Response, Request, Depends
 
 
-from app.models import UserRegister, UserLogin, TransferRequest, DepositRequest
+from app.models import UserRegister, UserLogin, TransferRequest, DepositRequest, AccountDeleteRequest
 from app.database import (create_user, get_one_user_account_by_user_id, get_user_by_username,
 get_user_by_id, create_account, get_account_by_account_number,deposit_money_by_account_number,
-money_transaktion,add_transaktion,get_user_transactions_by_user_id,get_accounts_by_user_id)
+money_transaktion,add_transaktion,get_user_transactions_by_user_id,get_accounts_by_user_id,
+delete_account_by_id,get_all_users,delete_user_by_username)
 from app.security import hash_password, verify_password, create_access_token, decode_access_token
 
 
@@ -55,7 +56,20 @@ app = FastAPI(title="SafeBank API",
               version='0.1.0',)
 
 
+#### DO usuniecia, dla testow
 
+@app.get("/all/users")
+def get_users():
+
+    users = get_all_users()
+
+    if users is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Nie znaleziono uzytkownikow"
+        )
+    
+    return users
 
 
 @app.post(
@@ -346,5 +360,37 @@ def get_transaktions(
 
     return transakcje
 
+@app.delete("/accounts/{account_id}")
+def delete_account(
+    data: AccountDeleteRequest,
+    current_user:str = Depends(get_current_user)
+):
+    user_account_number = data.account_number
 
-    
+    deleted_rows = delete_account_by_id(
+        current_user["id"],
+        user_account_number
+    )
+
+    if deleted_rows != 1:
+        raise HTTPException(
+            status_code=404,
+            detail="Nie znaleziono konta"
+        )
+
+    return {"message":"Konto usunięte"}
+
+
+@app.delete("/delete/user/{username}")
+def delete_user(
+    username:str,
+):
+    deleted_rows = delete_user_by_username(username)
+
+    if deleted_rows != 1:
+        raise HTTPException(
+            status_code=404,
+            detail="Nie znaleziono uzytkownika"
+        )
+
+    return {"message":"Uzytkownik usuniety"}
