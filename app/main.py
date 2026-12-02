@@ -2,6 +2,7 @@ import sqlite3
 
 import secrets
 from fastapi import FastAPI, HTTPException, status, Response, Request, Depends
+from fastapi.middleware.cors import CORSMiddleware
 
 
 from app.models import UserRegister, UserLogin, TransferRequest, DepositRequest, AccountDeleteRequest
@@ -12,6 +13,29 @@ delete_account_by_id,get_all_users,delete_user_by_username)
 from app.security import hash_password, verify_password, create_access_token, decode_access_token
 
 
+
+
+app = FastAPI(title="SafeBank API",
+              description='edukacyjny symulator bankowosci',
+              version='0.1.0',)
+
+
+
+
+origins = [
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:5173"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
 ###  username: "admin"
 ###  password: "rulon1808"
 ###  email:  "k.kir4a@gmail.com"
@@ -20,12 +44,12 @@ from app.security import hash_password, verify_password, create_access_token, de
 
 def get_current_user(request:Request):
 
-    token = request.cokkies.get("access_token")
+    token = request.cookies.get("access_token")
     if token is None:
         raise HTTPException(
             status_code=401,
             detail="Brak tokenu"
-        )
+        )   
 
     payload = decode_access_token(token)
 
@@ -33,7 +57,7 @@ def get_current_user(request:Request):
 
     user = get_user_by_id(user_id)
 
-    if user in None:
+    if user is None:
         raise HTTPException(
             status_code=401,
             detail="NIMA"
@@ -45,15 +69,6 @@ def get_current_user(request:Request):
     return user 
 
 
-
-
-
-
-
-
-app = FastAPI(title="SafeBank API",
-              description='edukacyjny symulator bankowosci',
-              version='0.1.0',)
 
 
 #### DO usuniecia, dla testow
@@ -210,13 +225,13 @@ def get_user_accounts(
 
 @app.get("/accounts/{account_number}")
 def get_one_user_account(
-        account_number:str,
+        account_id:str,
         user_id: int = Depends(get_current_user)
     ):
 
     account = get_one_user_account_by_user_id(
         user_id=user_id["id"],
-        account_number=account_number
+        account_id=account_id
     )
 
     return {"account":account}

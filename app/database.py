@@ -164,7 +164,7 @@ def get_accounts_by_user_id(user_id:int):
 
         return [dict(account) for account in accounts]
 
-def get_one_user_account_by_user_id(user_id:int, account_number:str):
+def get_one_user_account_by_user_id(user_id:int, account_id:int):
     with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
         polaczenie.row_factory = sqlite3.Row
         kursor = polaczenie.cursor()
@@ -176,8 +176,8 @@ def get_one_user_account_by_user_id(user_id:int, account_number:str):
         account_number,
         balance_cents
         FROM accounts
-        WHERE owner_id = ? AND account_number = ?""",
-        (user_id, account_number)
+        WHERE owner_id = ? AND id= ?""",
+        (user_id, account_id)
         )
 
         account = kursor.fetchone()
@@ -220,7 +220,7 @@ def deposit_money_by_account_number(
         kursor = polaczenie.cursor()
 
         kursor.execute("""
-        UPDATE account
+        UPDATE accounts
         SET balance_cents = balance_cents + ?
         WHERE account_number = ?
         """,
@@ -256,11 +256,10 @@ def money_transaktion(
     
      
     with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
+        kursor = polaczenie.cursor()
 
         try:
             kursor.execute("BEGIN")
-
-            kursor = polaczenie.cursor()
 
             ###  user chages
 
