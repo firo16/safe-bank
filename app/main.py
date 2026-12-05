@@ -214,16 +214,16 @@ def zalogowany(request:Request):
 
 
 @app.get("/accounts")
-def get_user_accounts(
+def get_users_accounts(
         current_user = Depends(get_current_user)
     ):
     print(current_user)
-    accounts = get_accounts_by_user_id(current_user["id"])
+    accounts = get_accounts_by_user_id(str(current_user["id"]))
 
     return {"accounts":accounts}
 
 
-@app.get("/accounts/{account_number}")
+@app.get("/accounts/one")
 def get_one_user_account(
         account_id:str,
         user_id: int = Depends(get_current_user)
