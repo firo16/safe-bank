@@ -241,7 +241,7 @@ def get_one_user_account(
 
 
 
-@app.post("/accounts/deposit")
+'''@app.post("/accounts/deposit")
 def deposit(
             data: DepositRequest,
             current_user:str = Depends(get_current_user)
@@ -275,8 +275,8 @@ def deposit(
 
     return deposit
 
-
-@app.post("/accounts/withdraw")
+'''
+'''@app.post("/accounts/withdraw")
 def withdraw(
     data: DepositRequest,
     current_user:str = Depends(get_current_user)
@@ -310,7 +310,7 @@ def withdraw(
     
     return deposit
     
-
+'''
 
 @app.post("/accounts/transfer")
 def transaktion(data: TransferRequest,

@@ -1,6 +1,7 @@
 import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import { Routes, Route } from "react-router-dom";
+import TransaktionPage from "./pages/TransaktionsPage";
 
 function App() {
 
@@ -16,6 +17,11 @@ function App() {
       <Route 
         path="/dashboard"
         element={<DashboardPage />}
+      />
+
+      <Route
+        path="/transfer"
+        element={<TransaktionPage />}
       />
 
     </Routes>

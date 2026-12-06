@@ -1,6 +1,8 @@
 import { useEffect } from "react";
 import { useState } from "react";
 import axios from 'axios';
+import { useNavigate }
+from "react-router-dom";
 
 
 function DashboardPage() {
@@ -9,6 +11,7 @@ function DashboardPage() {
     const [accounts, setAccounts] = useState([]);
     const [currentAccount, setCurrentAccount] = useState(null);
 
+    const navigate = useNavigate();
 
 
     const handleMe = async () => {
@@ -59,7 +62,7 @@ function DashboardPage() {
 
         setAccounts(response.data.accounts);
 
-        if (response.data.accounts.lenght > 0) {
+        if (response.data.accounts.length > 0) {
 
             getOneAccount(response.data.accounts[0].id);
         }
@@ -75,7 +78,7 @@ function DashboardPage() {
     return(
         <div>
             <h1>Dashboard</h1>
-            <p>{user?.username}</p>
+            <p>Witaj {user?.username}</p>
             <p>{user?.email}</p>
             <h2>Saldo</h2>
             <p>12 500 PLN</p>
@@ -116,6 +119,11 @@ function DashboardPage() {
             <p>
                 {currentAccount?.balance_cents}
             </p>
+
+            <button onClick={() => navigate("/transfer")}>
+                Przelew
+            </button>
+
         </div>
         
 

@@ -327,14 +327,14 @@ def add_transaktion(user_id,
 
 
 def get_user_transactions_by_user_id(user_id):
-    with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
+    with sqlite3.connect(NAZWA_BAZY_TRANSACTIONS) as polaczenie:
         polaczenie.row_factory = sqlite3.Row
         kursor = polaczenie.cursor()
 
         kursor.execute("""
         SELECT *
         FROM transactions
-        WHERE user_id = ? OR target_id = ?
+        WHERE source_account_id = ? OR target_account_id = ?
         """,(user_id,user_id)
         )
 
