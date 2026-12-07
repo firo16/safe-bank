@@ -66,16 +66,16 @@ function DashboardPage() {
 
         try {
 
-            const response = await axios.get("http://localhost:8000/transactions",
+            const response = await axios.get("http://localhost:8000/transaktions",
                 {
                     params: {
-                        current_account_id: currentAccount
+                        current_account_id: currentAccount?.id
                     },
                     withCredentials: true,
                 }
             );
 
-            setTransactions(response.data.transactions);
+            setTransactions(response.data);
 
         } catch (error) {
             console.error("Error fetching transactions:", error);
@@ -97,6 +97,7 @@ function DashboardPage() {
         if (response.data.accounts.length > 0) {
 
             getOneAccount(response.data.accounts[0].id);
+
         }
     }
 
@@ -104,9 +105,16 @@ function DashboardPage() {
     useEffect(() => {
         handleMe();
         getAccounts();
-        gettransactions();
 
     }, []);
+
+    useEffect(() => {
+
+        if(currentAccount){
+            gettransactions();
+        }
+
+    }, [currentAccount]);
 
     return(
 
@@ -174,7 +182,7 @@ function DashboardPage() {
             {transactions.map((transaction) => (
                 <div key={transaction.id}>
                     <p>
-                        {transaction.transaktion_title} - {transaction.transaktion_amount} PLN
+                        {transaction.title} - {transaction.amount_cents} PLN
                     </p>
                 </div>
             ))}
