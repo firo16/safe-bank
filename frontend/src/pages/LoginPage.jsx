@@ -64,7 +64,7 @@ function LoginPage() {
 
 
   return (
-    <div>
+    <div className="login-container">
 
       <h1>SafeBank</h1>
 

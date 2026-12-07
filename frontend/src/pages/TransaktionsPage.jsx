@@ -43,7 +43,10 @@ function TransaktionPage ()  {
 
 
     return (
-        <div>
+        <div className="transfer-page">
+
+            <h1>SafeBank</h1>
+
             <h1>Przelew</h1>
 
 

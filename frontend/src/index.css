@@ -1,0 +1,213 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+    font-family:Arial, sans-serif;
+}
+
+.login-container{
+    height:100vh;
+
+    display:flex;
+    flex-direction:column;
+
+    justify-content:center;
+    align-items:center;
+
+    gap:15px;
+}
+
+input{
+    width:300px;
+
+    padding:12px;
+
+    border:none;
+
+    border-radius:10px;
+
+    font-size:16px;
+}
+
+button{
+    background:#2563eb;
+
+    color:white;
+
+    border:none;
+
+    border-radius:10px;
+
+    padding:12px 20px;
+
+    cursor:pointer;
+
+    margin-top:10px;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+.dashboard{
+    max-width:1000px;
+
+    margin:auto;
+
+    padding:30px;
+}
+
+
+.account-card{
+    background:#1e293b;
+
+    border-radius:12px;
+
+    padding:15px;
+
+    width:300px;
+
+    margin-top:15px;
+}
+
+.selected-account{
+    background:#1e293b;
+
+    padding:20px;
+
+    border-radius:15px;
+
+    margin-top:25px;
+}
+
+.transaction{
+    background:#1e293b;
+
+    padding:10px;
+
+    margin-top:10px;
+
+    border-radius:10px;
+}
+
+.transfer-page{
+    max-width:500px;
+
+    margin:auto;
+
+    margin-top:100px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:10px;
+}
+
+
+.top-buttons{
+    display:flex;
+
+    justify-content:flex-end;
+
+    gap:10px;
+
+    margin-bottom:30px;
+}
+
+
+.bottom-section{
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:flex-start;
+
+    gap:50px;
+
+    margin-top:30px;
+}
+
+.accounts-panel{
+    width:50%;
+}
+
+.selected-panel{
+    width:50%;
+}
+
+.dashboard{
+    position:relative;
+    min-height:100vh;
+    padding:40px;
+}
+
+.top-bar{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+}
+
+.logo{
+    font-size:60px;
+    font-weight:bold;
+}
+
+.welcome{
+    font-size:22px;
+    margin-top:10px;
+}
+
+.top-buttons{
+    display:flex;
+    gap:15px;
+    margin-right:75px;
+}
+
+.balance-section{
+    margin-top:40px;
+}
+
+.balance{
+    font-size:55px;
+    font-weight:bold;
+    color:#60a5fa;
+}
+
+.history-section{
+    margin-top:50px;
+    width:500px;
+}
+
+.transaction{
+    margin-top:10px;
+    background:#122448;
+    padding:10px;
+    border-radius:10px;
+}
+
+.selected-account{
+    position:absolute;
+    right:100px;
+    top:220px;
+}
+
+.accounts-panel{
+    position:absolute;
+
+    right:20px;
+
+    bottom:120px;
+
+    width:300px;
+}
+
+.account-card{
+    margin-top:15px;
+}
+
