@@ -1,6 +1,7 @@
 import { useState } from "react";
 import axios from 'axios';
 import { useNavigate } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 
 function TransaktionPage ()  {
 
@@ -9,15 +10,21 @@ function TransaktionPage ()  {
     const [ amount, setAmount ] = useState("")
     const [ title, setTitle ] = useState("")
 
+
+    const navigate = useNavigate();
+    const location = useLocation();
+
+    const currentAccount = location.state.account;
+
     const transaktion = async () => {
         try{
 
             const response = await axios.post("http://localhost:8000/accounts/transfer",
                 {
-                    target_account_number: target_account_number,
-                    client_account_number: client_account_number,
-                    transaktion_amount: transaktion_amount,
-                    transaktion_title: transaktion_title,
+                    target_account_number: target_ac,
+                    client_account_number: currentAccount.account_number,
+                    transaktion_amount: amount,
+                    transaktion_title: title,
                 },
                 {
                     withCredentials: true,
@@ -26,10 +33,10 @@ function TransaktionPage ()  {
 
             console.log(response.data)
 
-            Navigate("/dashboard");
+            navigate("/dashboard");
 
         } catch(error) {
-
+            console.error(error);
         }
 
     };
@@ -38,6 +45,7 @@ function TransaktionPage ()  {
     return (
         <div>
             <h1>Przelew</h1>
+
 
             <p>kato docelowe</p>
 
@@ -48,14 +56,17 @@ function TransaktionPage ()  {
             onChange={(event) => setTarget_ac(event.target.value)}
             />
 
+
+
             <p>Illosc</p>
 
             <input 
-            type = "integer"
+            type = "number"
             placeholder = "amount"
             value = {amount}
             onChange={(event) => setAmount(event.target.value)}
             />
+
 
             <p>Tytuł</p>
 
@@ -65,6 +76,7 @@ function TransaktionPage ()  {
             value = {title}
             onChange={(event) => setTitle(event.target.value)}
             />
+
 
 
             <button onClick={transaktion}>

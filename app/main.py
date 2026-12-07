@@ -241,7 +241,7 @@ def get_one_user_account(
 
 
 
-'''@app.post("/accounts/deposit")
+@app.post("/accounts/deposit")
 def deposit(
             data: DepositRequest,
             current_user:str = Depends(get_current_user)
@@ -273,9 +273,9 @@ def deposit(
             detail="NIMA przelewu, nie znaleziono kąta"
         )
 
-    return deposit
+    return {"message":"deposit udany"}
 
-'''
+
 '''@app.post("/accounts/withdraw")
 def withdraw(
     data: DepositRequest,
@@ -373,7 +373,14 @@ def get_transaktions(
 
     transakcje = get_user_transactions_by_user_id(current_user["id"])
 
+    if transakcje is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Nie znaleziono transakcji"
+        )
+
     return transakcje
+
 
 @app.delete("/accounts/{account_id}")
 def delete_account(

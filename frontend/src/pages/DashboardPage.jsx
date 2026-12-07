@@ -7,11 +7,16 @@ from "react-router-dom";
 
 function DashboardPage() {
 
+
+
     const [user, setUser] = useState(null);
     const [accounts, setAccounts] = useState([]);
     const [currentAccount, setCurrentAccount] = useState(null);
+    const [ transactions, setTransactions] = useState([]);
 
     const navigate = useNavigate();
+
+
 
 
     const handleMe = async () => {
@@ -26,6 +31,8 @@ function DashboardPage() {
 
     }
 
+
+
     const getOneAccount = async (account_id) => {
         const response = await axios.get("http://localhost:8000/accounts/one",
             {
@@ -39,6 +46,8 @@ function DashboardPage() {
         setCurrentAccount(response.data.account)
     }
 
+
+
     const CreateAccount = async () => {
         
         const response = await axios.post("http://localhost:8000/auth/create-accounts",
@@ -51,6 +60,24 @@ function DashboardPage() {
         return 'account created'
     }
 
+
+
+    const gettransactions = async () => {
+
+        try {
+
+            const response = await axios.get("http://localhost:8000/transactions",
+                {
+                    withCredentials: true,
+                }
+            );
+
+            setTransactions(response.data.transactions);
+
+        } catch (error) {
+            console.error("Error fetching transactions:", error);
+        }
+    }
 
     const getAccounts = async () => {
         const response = await axios.get(
@@ -72,11 +99,17 @@ function DashboardPage() {
     useEffect(() => {
         handleMe();
         getAccounts();
+        gettransactions();
 
     }, []);
 
     return(
+
+        
         <div>
+
+
+
             <h1>Dashboard</h1>
             <p>Witaj {user?.username}</p>
             <p>{user?.email}</p>
@@ -90,6 +123,7 @@ function DashboardPage() {
             <button onClick={CreateAccount}>
                 Utworz kąto
             </button>
+
 
 
 
@@ -110,6 +144,9 @@ function DashboardPage() {
                 </div>
             ))}
 
+
+
+
             <h2>Wybrane Kąto</h2>
 
             <p>
@@ -120,9 +157,22 @@ function DashboardPage() {
                 {currentAccount?.balance_cents}
             </p>
 
-            <button onClick={() => navigate("/transfer")}>
+            <button onClick={() => navigate("/transfer",{state: {account: currentAccount}})}>
                 Przelew
             </button>
+
+
+
+
+            <h2>Historia transakcji</h2>
+
+            {transactions.map((transaction) => (
+                <div key={transaction.id}>
+                    <p>
+                        {transaction.transaktion_title} - {transaction.transaktion_amount} PLN
+                    </p>
+                </div>
+            ))}
 
         </div>
         

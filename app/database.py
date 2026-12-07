@@ -340,10 +340,10 @@ def get_user_transactions_by_user_id(user_id):
 
         rekords = kursor.fetchall()
 
-    if rekords is None:
+    if rekords is []:
         return None
 
-    rekords = dict(rekords)
+    rekords = [dict(rekord) for rekord in rekords]
 
     return rekords
 
