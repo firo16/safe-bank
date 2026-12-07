@@ -68,6 +68,9 @@ function DashboardPage() {
 
             const response = await axios.get("http://localhost:8000/transactions",
                 {
+                    params: {
+                        current_account_id: currentAccount
+                    },
                     withCredentials: true,
                 }
             );
@@ -78,6 +81,8 @@ function DashboardPage() {
             console.error("Error fetching transactions:", error);
         }
     }
+
+
 
     const getAccounts = async () => {
         const response = await axios.get(
