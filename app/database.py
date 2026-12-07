@@ -326,7 +326,7 @@ def add_transaktion(user_id,
     return transaktion_id
 
 
-def get_user_transactions_by_user_id(user_id):
+def get_user_transactions_by_account_id(user_id):
     with sqlite3.connect(NAZWA_BAZY_TRANSACTIONS) as polaczenie:
         polaczenie.row_factory = sqlite3.Row
         kursor = polaczenie.cursor()
@@ -340,7 +340,7 @@ def get_user_transactions_by_user_id(user_id):
 
         rekords = kursor.fetchall()
 
-    if rekords is []:
+    if len(rekords) == 0:
         return None
 
     rekords = [dict(rekord) for rekord in rekords]

@@ -8,7 +8,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.models import UserRegister, UserLogin, TransferRequest, DepositRequest, AccountDeleteRequest
 from app.database import (create_user, get_one_user_account_by_user_id, get_user_by_username,
 get_user_by_id, create_account, get_account_by_account_number,deposit_money_by_account_number,
-money_transaktion,add_transaktion,get_user_transactions_by_user_id,get_accounts_by_user_id,
+money_transaktion,add_transaktion,get_user_transactions_by_account_id,get_accounts_by_user_id,
 delete_account_by_id,get_all_users,delete_user_by_username)
 from app.security import hash_password, verify_password, create_access_token, decode_access_token
 
@@ -368,10 +368,10 @@ def transaktion(data: TransferRequest,
 
 @app.get("/transaktions")
 def get_transaktions(
-    current_user:str = Depends(get_current_user)
+    current_account_id
     ):
 
-    transakcje = get_user_transactions_by_user_id(current_user["id"])
+    transakcje = get_user_transactions_by_account_id(current_account_id)
 
     if transakcje is None:
         raise HTTPException(
