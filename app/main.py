@@ -5,7 +5,7 @@ from fastapi import FastAPI, HTTPException, status, Response, Request, Depends
 from fastapi.middleware.cors import CORSMiddleware
 
 
-from app.models import UserRegister, UserLogin, TransferRequest, DepositRequest, AccountDeleteRequest
+from app.models import UserRegister, UserLogin, TransferRequest, DepositRequest, AccountDeleteRequest,AccountCreateRequest
 from app.database import (create_user, get_one_user_account_by_user_id, get_user_by_username,
 get_user_by_id, create_account, get_account_by_account_number,deposit_money_by_account_number,
 money_transaktion,add_transaktion,get_user_transactions_by_account_id,get_accounts_by_user_id,
@@ -192,7 +192,10 @@ def logout(response:Response):
 
 
 @app.post("/auth/create-accounts")
-def zalogowany(request:Request):
+def zalogowany(
+    data: AccountCreateRequest,
+    request:Request
+               ):
 
     token = request.cookies.get("access_token")
 
@@ -207,7 +210,7 @@ def zalogowany(request:Request):
     user_number = create_account(
         owner_id=payload["sub"],
         account_number=f"PL{secrets.randbelow(999999999):09d}",
-        balance_cents=0.0
+        account_name=data.account_name
     )
 
     return {"message":"zalogowany", "user_id":user_number}

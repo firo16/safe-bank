@@ -41,30 +41,11 @@ function LoginPage() {
 
 
 
-  const handleMe = async () => {
-    
-    try {
-
-      const response = await axios.get(
-        "http://localhost:8000/users/me", 
-        {
-          withCredentials: true,
-        }
-      );
-
-
-      console.log(response.data);
-
-
-    } catch(error) {
-      console.log(error);
-
-    }
-  };
-
 
   return (
-    <div>
+    <div className="login-container">
+
+      
 
       <h1>SafeBank</h1>
 
@@ -92,9 +73,10 @@ function LoginPage() {
         Zaloguj
       </button>
 
-      <button onClick={handleMe}>
-        Kim Jestem?
+      <button onClick={() => navigate("/CreateUser")}>
+        Create User
       </button>
+
 
     </div>
 

@@ -2,6 +2,8 @@ import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import { Routes, Route } from "react-router-dom";
 import TransaktionPage from "./pages/TransaktionsPage";
+import CreateUSerPage from "./pages/CreateUserPge"
+
 
 function App() {
 
@@ -22,6 +24,11 @@ function App() {
       <Route
         path="/transfer"
         element={<TransaktionPage />}
+      />
+
+      <Route
+       path="/CreateUser"
+       element={<CreateUSerPage />}
       />
 
     </Routes>

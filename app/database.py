@@ -113,6 +113,7 @@ def create_tabel_accounts():
         kursor.execute("""
         CREATE TABLE IF NOT EXISTS accounts (
             id integer Primary Key AUTOINCREMENT,
+            account_name TEXT NOT NULL,
             owner_id integer NOT NULL,
             account_number TEXT UNIQUE NOT NULL,
             balance_cents integer NOT NULL DEFAULT 0,
@@ -123,7 +124,7 @@ def create_tabel_accounts():
 def create_account(
         owner_id:int,
         account_number:str,
-        balance_cents:int
+        account_name:str
     ):
 
     with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
@@ -134,9 +135,9 @@ def create_account(
         INSERT INTO accounts
         (owner_id,
         account_number,
-        balance_cents)
+        account_name)
         VALUES(?, ?, ?)
-        """,(owner_id,account_number,balance_cents)
+        """,(owner_id,account_number,account_name)
     )
 
     account_id = kursor.lastrowid

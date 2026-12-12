@@ -9,15 +9,17 @@ function DashboardPage() {
 
 
 
-    const [user, setUser] = useState(null);
-    const [accounts, setAccounts] = useState([]);
-    const [currentAccount, setCurrentAccount] = useState(null);
+    const [ user, setUser ] = useState(null);
+    const [ accounts, setAccounts ] = useState([]);
+    const [ currentAccount, setCurrentAccount ] = useState(null);
     const [ transactions, setTransactions] = useState([]);
+    const [ account_name, setAccountName ] = useState('');
+    const [ showCreateAccount, setShowCreateAccount ] = useState(false);
 
     const navigate = useNavigate();
 
 
-
+    
 
     const handleMe = async () => {
 
@@ -49,16 +51,36 @@ function DashboardPage() {
 
 
     const CreateAccount = async () => {
-        
-        const response = await axios.post("http://localhost:8000/auth/create-accounts",
-            {},
-            {
-                withCredentials: true,
-            }
-        );
 
-        return 'account created'
-    }
+        if (account_name.trim().legnght < 3) {
+            alert("Nazwa musi mieć minimum 3 znaki");
+            return;
+        }
+
+        try {
+        
+            const response = await axios.post("http://localhost:8000/auth/create-accounts",
+                {
+                    account_name: account_name
+                },
+                {
+                    withCredentials: true,
+                }
+            );
+
+            console.log(response.data);
+
+            setAccountName("");
+            setShowCreateAccount(false);
+
+            await getAccounts();
+
+
+        } catch (error) {
+            console.error(error);
+            alert("nie udalo się stworzyć kota");
+        }
+    };
 
 
 
@@ -147,9 +169,41 @@ function DashboardPage() {
 
         <div className="top-buttons">
 
-            <button onClick={CreateAccount}>
-                Utworz konto
-            </button>
+            <div className="create-account-wrapper">
+
+                <button
+                    onClick={() =>
+                        setShowCreateAccount(!showCreateAccount)
+                    }
+                >
+                    Utwórz konto
+                </button>
+
+                {showCreateAccount && (
+
+                    <div className="create-account-form">
+
+                        <p>Nazwa nowego konta</p>
+
+                        <input
+                            type="text"
+                            placeholder="Nazwa Kota"
+                            maxLength={50}
+                            value={account_name}
+                            onChange={(event) =>
+                                setAccountName(event.target.value)
+                            }
+                        />
+
+                        <button onClick={CreateAccount}>
+                            Potwierdź
+                        </button>
+
+                    </div>
+
+                )}
+
+            </div>
 
             <button onClick={wyloguj}>
                 Wyloguj

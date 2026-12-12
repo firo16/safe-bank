@@ -9,15 +9,16 @@ function DashboardPage() {
 
 
 
-    const [user, setUser] = useState(null);
-    const [accounts, setAccounts] = useState([]);
-    const [currentAccount, setCurrentAccount] = useState(null);
+    const [ user, setUser ] = useState(null);
+    const [ accounts, setAccounts ] = useState([]);
+    const [ currentAccount, setCurrentAccount ] = useState(null);
     const [ transactions, setTransactions] = useState([]);
+    const [ account_name, setAccountName ] = useState();
 
     const navigate = useNavigate();
 
 
-
+    
 
     const handleMe = async () => {
 
@@ -129,84 +130,138 @@ function DashboardPage() {
     }, [currentAccount]);
 
     return(
+<div className="dashboard">
 
-        
-        <div>
+    <div className="top-bar">
 
-            <h1>SafeBank</h1>
+        <div className="left-top">
 
-            <h1>Dashboard</h1>
-            <p>Witaj {user?.username}</p>
-            <p>{user?.email}</p>
-            <h2>Saldo</h2>
-            <p>12 500 PLN</p>
-            <h3>Historia transakji</h3>
-            <p>+2000 PLN - Wynagrodzenie</p>
-            <p>-50 PLN - Żabka</p>
-            <p>-300 PLN - Allegro</p>
+            <h1 className="logo">
+                SafeBank
+            </h1>
+
+            <p className="welcome">
+                Witaj {user?.username}
+            </p>
+
+        </div>
+
+        <div className="top-buttons">
 
             <button onClick={CreateAccount}>
-                Utworz kąto
+                Utworz konto
             </button>
 
             <button onClick={wyloguj}>
                 Wyloguj
             </button>
 
-
-
-
-            <h2>Moje kąta</h2>
-
-            {accounts.map((account) => (
-                <div key={account.id}>
-
-                    <button onClick={ () => getOneAccount(account.id)}>
-                        <p>
-                            {account.account_number}
-                        </p>
-
-                        <p>
-                            Saldo: {account.balance_cents}
-                        </p>
-                    </button>
-                </div>
-            ))}
-
-
-
-
-            <h2>Wybrane Kąto</h2>
-
-            <p>
-                {currentAccount?.account_number}
-            </p>
-
-            <p>
-                {currentAccount?.balance_cents}
-            </p>
-
-            <button onClick={() => navigate("/transfer",{state: {account: currentAccount}})}>
-                Przelew
-            </button>
-
-
-
-
-            <h2>Historia transakcji</h2>
-
-            {transactions.map((transaction) => (
-                <div key={transaction.id}>
-                    <p>
-                        {transaction.title} - {transaction.amount_cents} PLN
-                    </p>
-                </div>
-            ))}
-
         </div>
-        
 
-    );
+    </div>
+
+    <div className="balance-section">
+
+        <h2>Saldo</h2>
+
+        <p className="balance">
+
+            {currentAccount?.balance_cents} PLN
+
+        </p>
+
+    </div>
+
+    <div className="history-section">
+
+        <h2>Historia transakcji</h2>
+
+        {transactions.map((transaction) => (
+
+            <div
+                key={transaction.id}
+                className="transaction"
+            >
+
+                {transaction.title}
+                {" - "}
+                {transaction.amount_cents}
+                PLN
+
+            </div>
+
+        ))}
+
+    </div>
+
+    <div className="selected-account">
+
+        <h2>Wybrane Konto</h2>
+
+        <p>
+            {currentAccount?.account_number}
+        </p>
+
+        <p>
+            Saldo:
+            {" "}
+            {currentAccount?.balance_cents}
+        </p>
+
+        <button
+            onClick={() =>
+                navigate(
+                    "/transfer",
+                    {
+                        state:{
+                            account: currentAccount
+                        }
+                    }
+                )
+            }
+        >
+            Przelew
+        </button>
+
+    </div>
+
+    <div className="accounts-panel">
+
+        <h2>Moje konta</h2>
+
+        {accounts.map((account) => (
+
+            <div
+                key={account.id}
+                className="account-card"
+            >
+
+                <button
+                    onClick={() =>
+                        getOneAccount(account.id)
+                    }
+                >
+
+                    <p>
+                        {account.account_number}
+                    </p>
+
+                    <p>
+                        Saldo:
+                        {" "}
+                        {account.balance_cents}
+                    </p>
+
+                </button>
+
+            </div>
+
+        ))}
+
+    </div>
+
+</div>
+);
 
 }
 

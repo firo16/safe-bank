@@ -23,7 +23,6 @@ def create_tabel_users():
 
 def create_user(
         username:str,
-        email:str,
         password_hash:str
 ):
     with sqlite3.connect(NAZWA_BAZY_USERS) as polaczenie:
@@ -32,9 +31,9 @@ def create_user(
 
         kursor.execute("""
         INSERT INTO users
-        (username, email, password_hash)
-        VALUES(?, ?, ?)
-        """,(username,email,password_hash)
+        (username, password_hash)
+        VALUES(?, ?)
+        """,(username,password_hash)
         )
         user_id = kursor.lastrowid
         kursor.execute(
@@ -113,6 +112,7 @@ def create_tabel_accounts():
         kursor.execute("""
         CREATE TABLE IF NOT EXISTS accounts (
             id integer Primary Key AUTOINCREMENT,
+            account_name TEXT NOT NULL,
             owner_id integer NOT NULL,
             account_number TEXT UNIQUE NOT NULL,
             balance_cents integer NOT NULL DEFAULT 0,
@@ -123,7 +123,7 @@ def create_tabel_accounts():
 def create_account(
         owner_id:int,
         account_number:str,
-        balance_cents:int
+        account_name:str
     ):
 
     with sqlite3.connect(NAZWA_BAZY_ACCOUNTS) as polaczenie:
@@ -134,9 +134,9 @@ def create_account(
         INSERT INTO accounts
         (owner_id,
         account_number,
-        balance_cents)
+        account_name)
         VALUES(?, ?, ?)
-        """,(owner_id,account_number,balance_cents)
+        """,(owner_id,account_number,account_name)
     )
 
     account_id = kursor.lastrowid
@@ -326,7 +326,7 @@ def add_transaktion(user_id,
     return transaktion_id
 
 
-def get_user_transactions_by_user_id(user_id):
+def get_user_transactions_by_account_id(user_id):
     with sqlite3.connect(NAZWA_BAZY_TRANSACTIONS) as polaczenie:
         polaczenie.row_factory = sqlite3.Row
         kursor = polaczenie.cursor()
@@ -340,10 +340,10 @@ def get_user_transactions_by_user_id(user_id):
 
         rekords = kursor.fetchall()
 
-    if rekords is None:
+    if len(rekords) == 0:
         return None
 
-    rekords = dict(rekords)
+    rekords = [dict(rekord) for rekord in rekords]
 
     return rekords
 

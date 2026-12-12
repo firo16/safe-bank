@@ -69,3 +69,10 @@ class AccountDeleteRequest(BaseModel):
         min_lenght=5,
         max_lenght=50,
     )
+
+class AccountCreateRequest(BaseModel):
+
+    account_name: str=Field(
+        min_lenght=3,
+        max_length=50
+    )
