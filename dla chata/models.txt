@@ -61,7 +61,7 @@ class TransferRequest(BaseModel):
     transaktion_title: str=Field(
         min_lenght=1,
         max_lenght=80,
-    ) 
+    )
 
 class AccountDeleteRequest(BaseModel):
 
@@ -75,4 +75,11 @@ class AccountCreateRequest(BaseModel):
     account_name: str=Field(
         min_lenght=3,
         max_length=50
+    )
+
+class TransactionRequest(BaseModel):
+    
+    password: str=Field(
+        min_lenght=8,
+        max_lenght=50,
     )

@@ -86,6 +86,46 @@ def get_users():
     
     return users
 
+####  END DO usuniecia, dla testow
+
+
+
+'''
+
+@app.post("/password/check")
+def password_check(
+        data: TransactionRequest,
+        current_user:str = Depends(get_current_user)
+                   ):
+
+
+    user = get_user_by_username(current_user["username"])
+
+
+    if current_user is None or user is None:
+        raise HTTPException(
+            status_code=401,
+            detail="Nie zalogowany"
+        )
+
+    if not verify_password(data.password, user["password_hash"]):
+        raise HTTPException(
+            status_code=401,
+            detail="Niepoprawne haslo"
+        )
+
+    if not current_user["is_active"]:
+            raise HTTPException(
+                status_code=403,
+                detail="Konto jest nieaktywne"
+            ) 
+
+    return {"message":"poprawne haslo"}
+
+
+
+
+'''
 
 @app.post(
     '/auth/register',
@@ -322,6 +362,15 @@ def transaktion(data: TransferRequest,
 
     user_account = get_account_by_account_number(data.client_account_number)
     target_account = get_account_by_account_number(data.target_account_number)
+
+    user = get_user_by_username(current_user["username"])
+
+
+    if not verify_password(data.password, user["password_hash"]):
+        raise HTTPException(
+            status_code=401,
+            detail="Niepoprawne haslo"
+        )
 
     if user_account is None or target_account is None:
         raise HTTPException(

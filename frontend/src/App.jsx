@@ -2,7 +2,8 @@ import LoginPage from "./pages/LoginPage";
 import DashboardPage from "./pages/DashboardPage";
 import { Routes, Route } from "react-router-dom";
 import TransaktionPage from "./pages/TransaktionsPage";
-import CreateUSerPage from "./pages/CreateUserPge"
+import CreateUSerPage from "./pages/CreateUserPge";
+import PasswordPage from "./pages/PasswordPage";
 
 
 function App() {
@@ -29,6 +30,11 @@ function App() {
       <Route
        path="/CreateUser"
        element={<CreateUSerPage />}
+      />
+
+      <Route
+       path="/PasswordPage"
+       element={<PasswordPage />}
       />
 
     </Routes>

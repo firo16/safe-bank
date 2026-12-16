@@ -6,7 +6,6 @@ import { useLocation } from 'react-router-dom';
 function TransaktionPage ()  {
 
     const [ target_ac, setTarget_ac ] = useState('')
-    const [ client_ac, setClient_ac ] = useState('')
     const [ amount, setAmount ] = useState("")
     const [ title, setTitle ] = useState("")
 
@@ -15,35 +14,11 @@ function TransaktionPage ()  {
     const location = useLocation();
 
     const currentAccount = location.state.account;
-
-    const transaktion = async () => {
-        try{
-
-            const response = await axios.post("http://localhost:8000/accounts/transfer",
-                {
-                    target_account_number: target_ac,
-                    client_account_number: currentAccount.account_number,
-                    transaktion_amount: amount,
-                    transaktion_title: title,
-                },
-                {
-                    withCredentials: true,
-                }
-            );
-
-            console.log(response.data)
-
-            navigate("/dashboard");
-
-        } catch(error) {
-            console.error(error);
-        }
-
-    };
+    
 
 
     return (
-        <div>
+        <div className="transfer-page">
 
             <h1>SafeBank</h1>
 
@@ -82,7 +57,16 @@ function TransaktionPage ()  {
 
 
 
-            <button onClick={transaktion}>
+            <button onClick={() => navigate("/PasswordPage",{
+                state: {
+                    transfer: {
+                        target_account_number: target_ac,
+                        client_account_number: currentAccount.account_number,
+                        transaktion_amount: amount,
+                        transaktion_title: title,
+                    }
+                }
+            })}>
                 Przelac
             </button>
 
