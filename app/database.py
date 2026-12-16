@@ -154,6 +154,7 @@ def get_accounts_by_user_id(user_id:int):
         SELECT 
         id,
         account_number,
+        account_name,
         balance_cents
         FROM accounts
         WHERE owner_id = ?

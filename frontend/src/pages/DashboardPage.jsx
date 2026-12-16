@@ -295,6 +295,10 @@ function DashboardPage() {
                     }
                 >
 
+                    <h2>
+                        {account.account_name}
+                    </h2>
+
                     <p>
                         {account.account_number}
                     </p>
